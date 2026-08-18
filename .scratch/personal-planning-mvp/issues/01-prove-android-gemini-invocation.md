@@ -52,11 +52,19 @@ checklist are recorded in
 
 Before implementation can continue, the human must confirm:
 
-- an Android 16+ physical device is available;
+- the Xiaomi Pad 8 is available and is actually running Android 16 or later;
 - the device/account has been explicitly admitted to the Gemini AppFunctions
   private preview, not merely registered for interest; and
 - the device model, Android build, Gemini app version, account type, language,
   and country can be recorded as test evidence.
+
+The available-device boundary is currently:
+
+- **Xiaomi Pad 8:** primary AppFunctions candidate, subject to the exact
+  installed Android build and Gemini preview authorization;
+- **Nothing Phone (1):** Android 15, so not eligible for AppFunctions; it may
+  be used for a separate Google Assistant/App Actions compatibility experiment;
+- **Galaxy Watch 4:** not a target for this phone/tablet assistant proof.
 
 If those conditions are unavailable, this issue cannot truthfully meet its
 acceptance criteria. A custom default assistant is technically controllable but
