@@ -76,5 +76,10 @@ a separate product decision.
 
 - 2026-08-18: Agent research completed against current official Android and
   Google documentation. Moved to `ready-for-human` at the real-device/private-
-  preview enrollment boundary; no product code was added because no unverified
-  adapter can satisfy the acceptance criteria.
+  preview enrollment boundary; no unverified adapter was treated as proof.
+- 2026-08-18: Added `android-proof`, a native Android App Actions probe for the
+  Nothing Phone (1). It exposes one typed `CREATE_TASK` operation, persists the
+  latest Task, returns explicit success/failure results, logs a request ID, and
+  has passing unit tests plus a debug APK build. This is a compatibility probe,
+  not evidence that Gemini routes App Actions or returns structured assistant
+  output. Human device validation remains required.
