@@ -83,3 +83,10 @@ a separate product decision.
   has passing unit tests plus a debug APK build. This is a compatibility probe,
   not evidence that Gemini routes App Actions or returns structured assistant
   output. Human device validation remains required.
+- 2026-08-18: Human installed the probe on a Nothing Phone (1) and invoked
+  Gemini with “ask Task assistant proof to create a task Buy milk”. Gemini
+  created a Google Tasks item instead. After the human corrected it, Gemini
+  said it could not perform the custom action and could only open the app. No
+  `CREATE_TASK` intent, app-owned mutation, or structured assistant result was
+  observed. This is real-device negative evidence that the current Gemini
+  surface does not route this custom App Actions capability on the Phone (1).
