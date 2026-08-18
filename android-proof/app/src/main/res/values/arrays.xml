@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="create_task_queries">
+        <item>create a task $taskTitle</item>
+        <item>add a task $taskTitle</item>
+        <item>remember $taskTitle</item>
+    </string-array>
+</resources>

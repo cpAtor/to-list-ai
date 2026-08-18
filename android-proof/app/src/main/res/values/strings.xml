@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Task assistant proof</string>
+    <string name="create_task_short">Create a task</string>
+    <string name="create_task_long">Create a task in Task assistant proof</string>
+</resources>

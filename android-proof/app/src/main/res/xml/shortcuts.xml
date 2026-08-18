@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <capability
+        android:name="custom.actions.intent.CREATE_TASK"
+        app:queryPatterns="@array/create_task_queries">
+        <intent
+            android:action="ai.tolist.proof.CREATE_TASK"
+            android:targetClass="ai.tolist.proof.MainActivity"
+            android:targetPackage="ai.tolist.proof">
+            <parameter
+                android:name="taskTitle"
+                android:key="taskTitle"
+                android:mimeType="https://schema.org/Text"
+                android:required="true" />
+        </intent>
+        <intent
+            android:action="ai.tolist.proof.CREATE_TASK"
+            android:targetClass="ai.tolist.proof.MainActivity"
+            android:targetPackage="ai.tolist.proof" />
+    </capability>
+
+    <shortcut
+        android:shortcutId="create_task"
+        android:shortcutShortLabel="@string/create_task_short"
+        android:shortcutLongLabel="@string/create_task_long">
+        <intent
+            android:action="ai.tolist.proof.CREATE_TASK"
+            android:targetClass="ai.tolist.proof.MainActivity"
+            android:targetPackage="ai.tolist.proof" />
+        <capability-binding android:key="custom.actions.intent.CREATE_TASK" />
+    </shortcut>
+</shortcuts>
