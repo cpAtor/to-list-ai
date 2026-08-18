@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approach A — No-effort planning</title>
+  <style>
+    :root { --ink:#10231f; --muted:#62716b; --paper:#f4f1e8; --card:#fffdf6; --green:#1f6b56; --mint:#d9eee4; --coral:#dc5e49; --line:#d8d5c9; --shadow:0 10px 30px rgba(27,45,38,.09); }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif; }
+    button,select { font:inherit; }
+    button { cursor:pointer; }
+    .app { width:min(100%,480px); min-height:100vh; margin:auto; background:var(--paper); position:relative; }
+    header { padding:24px 20px 16px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.11em; font-size:11px; font-weight:800; }
+    h1 { margin:3px 0 0; font:700 30px/1.05 Georgia,serif; }
+    .throwaway { font-size:10px; border:1px solid var(--line); border-radius:999px; padding:5px 8px; color:var(--muted); }
+    main { padding:0 16px 112px; }
+    .intro { color:var(--muted); margin:4px 4px 20px; max-width:34ch; }
+    .pool-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow); }
+    .pool-card strong { display:block; font-size:18px; }
+    .pool-card span { color:var(--muted); }
+    .primary { border:0; background:var(--ink); color:white; border-radius:14px; padding:14px 18px; font-weight:750; }
+    .pool-card .primary { width:100%; margin-top:18px; }
+    .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 18px; }
+    .legend div { background:rgba(255,255,255,.55); border-radius:12px; padding:10px; font-size:12px; }
+    .legend b { display:block; margin-bottom:2px; }
+    .legend span { color:var(--muted); }
+    .section-label { margin:22px 4px 9px; font-weight:800; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .task { width:100%; text-align:left; border:1px solid var(--line); background:var(--card); border-radius:16px; padding:14px; margin:0 0 10px; display:grid; grid-template-columns:28px 1fr; gap:10px; transition:.15s; }
+    .task.selected { border-color:var(--green); box-shadow:0 0 0 2px rgba(31,107,86,.15); background:#fbfff9; }
+    .check { width:24px; height:24px; border:2px solid #a9b1ac; border-radius:8px; display:grid; place-items:center; font-weight:900; color:white; margin-top:1px; }
+    .selected .check { background:var(--green); border-color:var(--green); }
+    .task-title { font-weight:750; display:block; padding-right:4px; }
+    .signals { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; }
+    .chip { padding:4px 7px; border-radius:7px; background:#edf0eb; font-size:11px; font-weight:700; }
+    .chip.deadline { color:#8d2d20; background:#fde1db; }
+    .chip.target { color:#205c49; background:var(--mint); }
+    .why { color:var(--muted); font-size:11px; margin-top:7px; }
+    .importance { display:flex; align-items:center; gap:7px; margin-top:10px; color:var(--muted); font-size:12px; }
+    .importance select { border:1px solid var(--line); border-radius:8px; background:white; color:var(--ink); padding:5px 24px 5px 7px; }
+    .dock { position:fixed; z-index:4; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,480px); padding:12px 16px 18px; background:linear-gradient(transparent,var(--paper) 20%); }
+    .dock .primary { width:100%; box-shadow:var(--shadow); }
+    .dock .primary:disabled { opacity:.45; cursor:not-allowed; }
+    .day-head { background:var(--ink); color:white; border-radius:20px; padding:18px; margin-bottom:16px; }
+    .day-head h2 { margin:2px 0 6px; font:700 27px Georgia,serif; }
+    .day-head p { margin:0; color:#c8d8d1; }
+    .day-task { background:var(--card); border:1px solid var(--line); padding:14px; border-radius:14px; margin-bottom:9px; font-weight:700; }
+    .receipt { margin-top:20px; background:#fff; border:1px solid #bad8ca; border-left:5px solid var(--green); border-radius:14px; padding:14px; box-shadow:var(--shadow); }
+    .receipt h3 { margin:0 0 5px; font-size:16px; }
+    .receipt p { margin:0; color:var(--muted); }
+    .undo { margin-top:12px; border:0; background:var(--mint); color:var(--green); border-radius:10px; padding:9px 13px; font-weight:800; }
+    .empty { padding:30px 12px; text-align:center; color:var(--muted); border:1px dashed #aab4ae; border-radius:15px; }
+    .back { border:0; background:transparent; color:var(--green); padding:0 0 16px; font-weight:750; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div><div class="eyebrow">Task Pool</div><h1 id="page-title">Plan gently</h1></div><span class="throwaway">Throwaway A</span></header>
+  <main>
+    <section id="pool-screen">
+      <p class="intro">Choose what belongs in My Day. You can decide from dates and what matters to you—nothing else to estimate.</p>
+      <div class="pool-card"><strong>6 active Tasks</strong><span>2 for today · 1 Deadline today</span><button class="primary" id="start">Plan My Day</button></div>
+    </section>
+    <section id="planning-screen" hidden>
+      <button class="back" id="back">← Task Pool</button>
+      <div class="legend">
+        <div><b>Deadline</b><span>A consequence makes this firm.</span></div>
+        <div><b>Target Date</b><span>Your preferred completion date.</span></div>
+      </div>
+      <div id="task-list"></div>
+    </section>
+    <section id="day-screen" hidden>
+      <div class="day-head"><div class="eyebrow" style="color:#9cd5bd">My Day · Today</div><h2>Your day, chosen</h2><p id="day-progress">0 of 0 Tasks complete</p></div>
+      <div id="day-list"></div>
+      <div class="receipt" id="receipt"><h3>Change Receipt</h3><p id="receipt-copy"></p><button class="undo" id="undo">Undo adding to My Day</button></div>
+    </section>
+  </main>
+  <div class="dock" id="dock" hidden><button class="primary" id="add" disabled>Add 0 Tasks to My Day</button></div>
+</div>
+<script>
+  const tasks = [
+    {id:1,title:'Sketch the My Day planning flow', group:'Today', kind:'target', date:'Target Date · Today', importance:'High'},
+    {id:2,title:'Reply to Arun about the project', group:'Today', kind:'deadline', date:'Deadline · Today, 4 PM', importance:'Medium'},
+    {id:3,title:'Research Gemini app integration', group:'Coming up', kind:'target', date:'Target Date · Tomorrow', importance:'High'},
+    {id:4,title:'Book dentist appointment', group:'Coming up', kind:'target', date:'Target Date · Friday', importance:'Medium'},
+    {id:5,title:'Organize project notes', group:'Anytime', kind:'none', date:'No date', importance:'Unset'},
+    {id:6,title:'Walk for twenty minutes', group:'Today', kind:'target', date:'Target Date · Today', importance:'Medium'}
+  ];
+  const selected = new Set(); let applied = [];
+  const $ = s => document.querySelector(s);
+  function show(name) {
+    ['pool','planning','day'].forEach(x => $('#'+x+'-screen').hidden = x !== name);
+    $('#dock').hidden = name !== 'planning';
+    $('#page-title').textContent = name === 'pool' ? 'Plan gently' : name === 'planning' ? 'What fits today?' : 'My Day';
+  }
+  function renderTasks() {
+    const groups = ['Today','Coming up','Anytime'];
+    $('#task-list').innerHTML = groups.map(group => `<div class="section-label">${group}</div>` + tasks.filter(t=>t.group===group).map(t=>`
+      <div class="task ${selected.has(t.id)?'selected':''}" data-id="${t.id}" role="button" tabindex="0" aria-pressed="${selected.has(t.id)}">
+        <span class="check">${selected.has(t.id)?'✓':''}</span><div><span class="task-title">${t.title}</span>
+        <div class="signals"><span class="chip ${t.kind}">${t.date}</span><span class="chip">Importance · ${t.importance}</span></div>
+        <div class="why">${t.kind==='deadline'?'Time-sensitive because the Deadline is today.':t.kind==='target'?'Shown here because of your Target Date.':'No date pressure—choose it only if it matters today.'}</div>
+        <label class="importance">Importance <select data-importance="${t.id}" aria-label="Importance for ${t.title}">${['Unset','Low','Medium','High'].map(v=>`<option ${v===t.importance?'selected':''}>${v}</option>`).join('')}</select></label>
+        </div></div>`).join('')).join('');
+    document.querySelectorAll('.task').forEach(el => {
+      const toggle = () => { const id=+el.dataset.id; selected.has(id)?selected.delete(id):selected.add(id); renderTasks(); updateAdd(); };
+      el.onclick = e => { if(!e.target.closest('select')) toggle(); };
+      el.onkeydown = e => { if((e.key==='Enter'||e.key===' ')&&!e.target.closest('select')) { e.preventDefault(); toggle(); } };
+    });
+    document.querySelectorAll('select').forEach(el => el.onchange = e => { tasks.find(t=>t.id===+el.dataset.importance).importance=e.target.value; renderTasks(); });
+  }
+  function updateAdd(){ const n=selected.size; $('#add').disabled=!n; $('#add').textContent=`Add ${n} Task${n===1?'':'s'} to My Day`; }
+  $('#start').onclick=()=>{ renderTasks(); updateAdd(); show('planning'); };
+  $('#back').onclick=()=>show('pool');
+  $('#add').onclick=()=>{ applied=tasks.filter(t=>selected.has(t.id)); $('#day-list').innerHTML=applied.map(t=>`<div class="day-task">${t.title}<div class="signals"><span class="chip ${t.kind}">${t.date}</span></div></div>`).join(''); $('#day-progress').textContent=`0 of ${applied.length} Tasks complete · 0%`; $('#receipt-copy').textContent=`Added ${applied.length} Task${applied.length===1?'':'s'} to My Day. The Task Pool and My Day now show the same state.`; $('#receipt').hidden=false; show('day'); };
+  $('#undo').onclick=()=>{ applied=[]; selected.clear(); $('#day-list').innerHTML='<div class="empty">No Tasks in My Day. The planning change was undone.</div>'; $('#day-progress').textContent='0 Tasks planned'; $('#receipt-copy').textContent='Undid the last planning change. All Tasks returned to the Task Pool.'; $('#undo').hidden=true; };
+</script>
+</body>
+</html>

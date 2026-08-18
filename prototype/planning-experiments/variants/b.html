@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Approach B — Guided planning</title>
+  <style>
+    :root { --ink:#17221d; --muted:#66726b; --paper:#f5f1e8; --card:#fffdf8; --green:#176b4a; --mint:#dceee3; --amber:#9b4b16; --line:#ddd8cc; --shadow:0 12px 36px #28352c18; }
+    * { box-sizing:border-box } body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--paper) }
+    button { font:inherit; cursor:pointer } .app { max-width:520px; min-height:100vh; margin:auto; background:#faf8f2; box-shadow:var(--shadow) }
+    header { padding:18px 20px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center }
+    .brand { font-weight:800; letter-spacing:-.02em } .throwaway { font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 8px }
+    main { padding:20px; min-height:calc(100vh - 64px) } h1 { font-size:28px; line-height:1.1; margin:8px 0 } h2 { font-size:20px; margin:0 0 8px } p { margin:6px 0 16px }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.1em; font-size:12px; font-weight:800 }
+    .hero { padding:22px 0 12px } .hero p { color:var(--muted); font-size:17px }
+    .btn { border:0; border-radius:14px; padding:14px 16px; font-weight:750; min-height:48px }
+    .primary { width:100%; background:var(--green); color:white } .secondary { background:white; color:var(--ink); border:1px solid var(--line) }
+    .quiet { border:0; background:transparent; color:var(--muted); padding:12px }
+    .pool { margin-top:24px; border-top:1px solid var(--line); padding-top:14px } .pool-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #e7e2d8 }
+    .dot { width:9px; height:9px; flex:none; margin-top:6px; border-radius:50%; background:#9ca69f } .dot.hot { background:#d56a25 }
+    .pool-row small { display:block; color:var(--muted) }
+    .progress { display:flex; gap:5px; margin:2px 0 24px } .progress i { height:5px; flex:1; border-radius:5px; background:#ddd9ce } .progress i.done { background:var(--green) }
+    .assistant { display:flex; gap:10px; margin-bottom:14px; align-items:flex-start } .avatar { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--mint); color:var(--green); font-weight:900 }
+    .bubble { background:var(--mint); border-radius:4px 16px 16px 16px; padding:12px 14px; max-width:86% }
+    .task-card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 6px 18px #28352c10 }
+    .reason { border-left:4px solid #d56a25; padding:9px 11px; background:#fff1e6; border-radius:4px 10px 10px 4px; margin:14px 0 } .reason.target { border-color:#638b72; background:#edf5ef }
+    .reason strong { display:block } .reason small { color:#6d6258 }
+    .field { margin-top:16px } .label { display:flex; justify-content:space-between; font-weight:750; margin-bottom:7px } .label small { color:var(--muted); font-weight:500 }
+    .chips { display:flex; flex-wrap:wrap; gap:7px } .chip { border:1px solid var(--line); background:white; border-radius:999px; padding:8px 12px; color:var(--muted) } .chip.on { color:var(--green); background:var(--mint); border-color:#91bda2; font-weight:750 }
+    .unknown { border-style:dashed } .choice-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px }
+    .skip { background:#ece9e0; color:#4d5751 } .add { background:var(--green); color:white }
+    .selected-note { margin-top:12px; color:var(--muted); text-align:center }
+    .review-list,.day-list { display:grid; gap:10px; margin:16px 0 } .review-item,.day-item { background:white; border:1px solid var(--line); border-radius:15px; padding:13px; display:flex; gap:10px; justify-content:space-between }
+    .review-item small,.day-item small { display:block; color:var(--muted) } .remove { border:0; background:transparent; color:#a34332 }
+    .receipt { margin-top:18px; padding:16px; color:#123b2a; background:var(--mint); border:1px solid #acd0b9; border-radius:16px } .receipt h2 { font-size:16px } .receipt ul { margin:8px 0 12px; padding-left:20px } .undo { color:var(--green); background:white; border:1px solid #91bda2; border-radius:10px; padding:9px 14px; font-weight:800 }
+    .empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:16px } .topline { display:flex; justify-content:space-between; align-items:end }
+    [hidden] { display:none!important }
+  </style>
+</head>
+<body><div class="app">
+  <header><span class="brand">My plan</span><span class="throwaway">THROWAWAY PROTOTYPE B</span></header>
+  <main id="home">
+    <section class="hero"><span class="eyebrow">Task Pool · 6 Tasks</span><h1>What belongs in My Day?</h1><p>I’ll show one Task at a time. You can keep every unknown unknown.</p><button class="btn primary" id="start">Plan My Day</button></section>
+    <section class="pool" id="poolPreview"></section>
+  </main>
+  <main id="guide" hidden>
+    <div class="topline"><span class="eyebrow">Guided planning</span><button class="quiet" id="exit">Exit</button></div>
+    <div class="progress" id="progress"></div>
+    <div class="assistant"><div class="avatar">✦</div><div class="bubble" id="prompt">Here’s the next Task.</div></div>
+    <article class="task-card"><h2 id="taskName"></h2><div class="reason" id="reason"></div>
+      <div class="field"><div class="label">Importance <small>Optional · yours to decide</small></div><div class="chips" id="importance"></div></div>
+      <div class="field"><div class="label">Effort <small>Optional · broad guess only</small></div><div class="chips" id="effort"></div></div>
+      <div class="choice-row"><button class="btn skip" id="skip">Not today</button><button class="btn add" id="choose">Add to My Day</button></div>
+      <div class="selected-note" id="selectedCount"></div>
+    </article>
+  </main>
+  <main id="review" hidden><span class="eyebrow">Your choices</span><h1>Ready to shape My Day?</h1><p>You can remove anything. Nothing changes until you confirm.</p><div class="review-list" id="reviewList"></div><button class="btn primary" id="confirm">Add selection to My Day</button><button class="quiet" id="back">Review Tasks again</button></main>
+  <main id="day" hidden><span class="eyebrow">My Day</span><h1>Today</h1><p id="dayProgress">0 of 0 Tasks complete</p><div class="day-list" id="dayList"></div><aside class="receipt" id="receipt"><h2>Change Receipt</h2><div id="receiptText"></div><button class="undo" id="undo">Undo</button></aside></main>
+</div>
+<script>
+const tasks=[
+ {name:'Sketch the My Day planning flow',date:'Target Date: today',kind:'target',importance:'High'},
+ {name:'Reply to Arun about the project',date:'Deadline: today at 4 PM',kind:'deadline',importance:'Medium'},
+ {name:'Research Gemini app integration',date:'Target Date: tomorrow',kind:'target',importance:'High'},
+ {name:'Book dentist appointment',date:'Target Date: Friday',kind:'target',importance:'Medium'},
+ {name:'Organize project notes',date:'No Target Date or Deadline',kind:'none',importance:'Unset'},
+ {name:'Walk for twenty minutes',date:'Target Date: today',kind:'target',importance:'Medium'}
+].map((t,i)=>({...t,id:i,effort:'Unknown'}));
+let index=0, selected=new Set(), applied=[];
+const $=id=>document.getElementById(id); const screens=['home','guide','review','day'];
+function show(id){screens.forEach(x=>$(x).hidden=x!==id)}
+function pressure(t){if(t.kind==='deadline')return `<strong>Time-sensitive: real consequence</strong><small>${t.date}. A Deadline is when delay has a consequence.</small>`;if(t.date.includes('today'))return `<strong>Time-sensitive: preferred today</strong><small>${t.date}. A Target Date expresses intent and can move.</small>`;if(t.kind==='target')return `<strong>Upcoming preference</strong><small>${t.date}. This is a Target Date, not a Deadline.</small>`;return `<strong>No date pressure</strong><small>No Target Date or Deadline is set.</small>`}
+function renderPool(){ $('poolPreview').innerHTML=tasks.map(t=>`<div class="pool-row"><i class="dot ${t.kind==='deadline'||t.date.includes('today')?'hot':''}"></i><div>${t.name}<small>${t.date} · Importance: ${t.importance} · Effort: Unknown</small></div></div>`).join('') }
+function chips(id,vals,current,onpick){$(id).innerHTML=vals.map(v=>`<button class="chip ${v===current?'on':''} ${v==='Unknown'?'unknown':''}" data-value="${v}">${v}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>onpick(b.dataset.value))}
+function renderTask(){let t=tasks[index];$('progress').innerHTML=tasks.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');$('prompt').textContent=t.kind==='deadline'?'This one has a Deadline, so I’m surfacing it clearly.':t.date.includes('today')?'This Task prefers today. You still decide.':'No urgent decision needed here.';$('taskName').textContent=t.name;$('reason').className='reason '+(t.kind==='target'?'target':'');$('reason').innerHTML=pressure(t);chips('importance',['Unset','Low','Medium','High'],t.importance,v=>{t.importance=v;renderTask()});chips('effort',['Unknown','Light','Moderate','Heavy'],t.effort,v=>{t.effort=v;renderTask()});$('selectedCount').textContent=`${selected.size} selected so far · Effort can stay Unknown`;}
+function advance(add){if(add)selected.add(tasks[index].id);else selected.delete(tasks[index].id);if(index<tasks.length-1){index++;renderTask()}else renderReview()}
+function renderReview(){show('review');let chosen=tasks.filter(t=>selected.has(t.id));$('reviewList').innerHTML=chosen.length?chosen.map(t=>`<div class="review-item"><div><strong>${t.name}</strong><small>${t.date} · Importance: ${t.importance} · Effort: ${t.effort}</small></div><button class="remove" data-id="${t.id}">Remove</button></div>`).join(''):'<div class="empty">No Tasks selected. You can go back without changing My Day.</div>';$('reviewList').querySelectorAll('.remove').forEach(b=>b.onclick=()=>{selected.delete(+b.dataset.id);renderReview()});$('confirm').disabled=!chosen.length;$('confirm').style.opacity=chosen.length?1:.45}
+function renderDay(){show('day');let chosen=tasks.filter(t=>applied.includes(t.id));$('dayProgress').textContent=`0 of ${chosen.length} Tasks complete · Day Progress ${chosen.length?0:0}%`;$('dayList').innerHTML=chosen.length?chosen.map(t=>`<div class="day-item"><div><strong>${t.name}</strong><small>${t.date} · ${t.importance} Importance · ${t.effort} Effort</small></div><span>○</span></div>`).join(''):'<div class="empty">My Day is back to how it was before this plan.</div>';}
+$('start').onclick=()=>{index=0;selected.clear();show('guide');renderTask()};$('exit').onclick=()=>show('home');$('choose').onclick=()=>advance(true);$('skip').onclick=()=>advance(false);$('back').onclick=()=>{index=0;show('guide');renderTask()};
+$('confirm').onclick=()=>{applied=[...selected];renderDay();$('receipt').hidden=false;$('undo').hidden=false;let names=tasks.filter(t=>applied.includes(t.id)).map(t=>`<li>Added <strong>${t.name}</strong></li>`).join('');$('receiptText').innerHTML=`<p>Applied now to the same My Day you use in the app.</p><ul>${names}</ul>`};
+$('undo').onclick=()=>{let n=applied.length;applied=[];renderDay();$('receipt').hidden=false;$('receiptText').innerHTML=`<p>Undone. Removed ${n} ${n===1?'Task':'Tasks'} from My Day. Your Task Pool is unchanged.</p>`;$('undo').hidden=true};
+renderPool();
+</script></body></html>

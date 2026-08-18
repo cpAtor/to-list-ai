@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype — Plan My Day</title>
+  <!-- Three variants of the My Day planning flow, switchable via ?variant=, on a standalone throwaway prototype page. -->
+  <style>
+    :root {
+      --ink: #20231f;
+      --muted: #71766e;
+      --paper: #f6f4ec;
+      --surface: #fffdf7;
+      --line: #dedbd0;
+      --green: #28634a;
+      --green-soft: #dcebe1;
+      --amber: #dca947;
+      --rose: #bc665d;
+      --blue: #496f9d;
+      --shadow: 0 18px 50px rgba(44, 46, 39, .13);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 430px; min-height: 100vh; margin: 0 auto; background: var(--surface); box-shadow: var(--shadow); padding-bottom: 118px; position: relative; }
+    .topbar { position: sticky; top: 0; z-index: 8; background: rgba(255,253,247,.94); backdrop-filter: blur(12px); padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+    h1 { margin: 4px 0 3px; font-size: 28px; letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    h3 { margin: 0; font-size: 14px; }
+    p { margin: 0; }
+    .subtle { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .progress-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .progress-track { flex: 1; height: 8px; background: #e7e4da; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 25%; border-radius: inherit; background: linear-gradient(90deg, #4b916c, #76b68b); transition: width .25s ease; }
+    .content { padding: 18px; }
+    .section { margin-bottom: 22px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 10px; }
+    .pill { border: 1px solid var(--line); background: #f5f2e9; color: #555b52; padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .primary { border: 0; border-radius: 13px; background: var(--green); color: white; padding: 11px 14px; font-weight: 750; box-shadow: 0 7px 18px rgba(40,99,74,.18); }
+    .secondary { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 9px 12px; color: var(--ink); font-weight: 650; }
+    .ghost { border: 0; background: transparent; color: var(--green); font-weight: 750; padding: 5px; }
+    .card { border: 1px solid var(--line); background: white; border-radius: 16px; padding: 13px; box-shadow: 0 4px 12px rgba(34,37,32,.035); }
+    .task-list { display: grid; gap: 9px; }
+    .task { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; }
+    .check { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid #aaa; background: white; display: grid; place-items: center; color: transparent; }
+    .check.done { background: var(--green); border-color: var(--green); color: white; }
+    .task-title { font-size: 14px; font-weight: 760; line-height: 1.25; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; color: var(--muted); font-size: 11px; }
+    .tag { background: #f2f0e8; border-radius: 7px; padding: 3px 6px; }
+    .tag.due { color: #8b413b; background: #f7e7e4; }
+    .add { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: white; font-size: 20px; line-height: 1; color: var(--green); }
+    .add.selected { background: var(--green-soft); border-color: #9ec3ac; }
+    .summary { position: sticky; bottom: 82px; z-index: 5; margin: 0 18px; padding: 12px 14px; border-radius: 16px; background: #213d30; color: white; box-shadow: 0 12px 28px rgba(33,61,48,.3); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .summary strong { font-size: 13px; display: block; }
+    .summary span { font-size: 11px; opacity: .76; }
+    .summary button { background: white; color: var(--green); border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 800; }
+    .switcher { position: fixed; z-index: 50; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; background: #171a17; color: white; padding: 7px; border-radius: 99px; box-shadow: 0 12px 35px rgba(0,0,0,.28); }
+    .switcher button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #30342f; color: white; font-size: 19px; }
+    .switch-label { min-width: 180px; text-align: center; font-size: 12px; font-weight: 800; }
+    .prototype-ribbon { position: fixed; top: 10px; right: 10px; z-index: 60; background: #fff1b9; color: #604c0d; border: 1px solid #d7bb53; padding: 5px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+
+    /* Variant A */
+    .matrix { position: relative; height: 360px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: linear-gradient(90deg, rgba(225,239,228,.48) 0 50%, rgba(250,230,226,.5) 50%), linear-gradient(0deg, transparent 0 50%, rgba(255,244,208,.35) 50%); }
+    .matrix::before, .matrix::after { content: ""; position: absolute; background: var(--line); z-index: 1; }
+    .matrix::before { width: 1px; top: 0; bottom: 0; left: 50%; }
+    .matrix::after { height: 1px; left: 0; right: 0; top: 50%; }
+    .axis { position: absolute; z-index: 2; font-size: 9px; font-weight: 900; color: #7d8179; text-transform: uppercase; letter-spacing: .08em; }
+    .axis.top { top: 8px; left: 50%; transform: translateX(-50%); }
+    .axis.bottom { bottom: 7px; left: 50%; transform: translateX(-50%); }
+    .axis.left { left: 7px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+    .axis.right { right: 1px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+    .bubble { position: absolute; z-index: 3; transform: translate(-50%,-50%); border: 2px solid white; border-radius: 50%; color: #1c2d24; display: grid; place-items: center; text-align: center; padding: 7px; line-height: 1.05; font-size: 10px; font-weight: 850; box-shadow: 0 6px 15px rgba(35,40,35,.18); transition: .2s ease; }
+    .bubble:hover { transform: translate(-50%,-50%) scale(1.06); }
+    .bubble.selected { outline: 4px solid rgba(40,99,74,.24); }
+    .legend { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-size: 10px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+
+    /* Variant B */
+    .chat { background: #f0eee6; border-radius: 20px; padding: 13px; display: grid; gap: 10px; }
+    .message { max-width: 86%; border-radius: 15px; padding: 11px 12px; font-size: 13px; line-height: 1.4; }
+    .assistant { background: white; border: 1px solid var(--line); border-top-left-radius: 4px; }
+    .user { margin-left: auto; background: var(--green); color: white; border-top-right-radius: 4px; }
+    .candidate { border: 1px solid var(--line); background: white; border-radius: 17px; padding: 14px; }
+    .candidate-main { display: flex; justify-content: space-between; gap: 12px; }
+    .choice-row { display: flex; gap: 7px; margin-top: 12px; }
+    .choice { flex: 1; border: 1px solid var(--line); background: #f8f6ef; padding: 9px 6px; border-radius: 10px; font-size: 11px; font-weight: 750; }
+    .choice.active { background: var(--green-soft); border-color: #9ec3ac; color: #164b32; }
+    .skip { display: block; width: 100%; margin-top: 8px; border: 0; background: transparent; color: var(--muted); padding: 6px; font-size: 11px; }
+
+    /* Variant C */
+    .capacity { background: #213d30; color: white; border-radius: 20px; padding: 15px; }
+    .capacity-top { display: flex; justify-content: space-between; align-items: center; }
+    .meter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 13px; }
+    .meter span { height: 12px; border-radius: 4px; background: rgba(255,255,255,.16); }
+    .meter span.fill { background: #85c49b; }
+    .lane { margin-top: 16px; }
+    .lane-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 850; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .06em; }
+    .stack-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: white; border-radius: 14px; padding: 11px; margin-bottom: 7px; }
+    .size-mark { min-width: 48px; text-align: center; border-radius: 9px; padding: 6px; background: #f0eee6; color: #60655e; font-size: 10px; font-weight: 850; }
+    .stack-card .grow { flex: 1; }
+    .receipt { margin-top: 14px; border-left: 4px solid var(--green); background: var(--green-soft); padding: 11px 12px; border-radius: 0 12px 12px 0; font-size: 12px; line-height: 1.45; }
+    @media (min-width: 700px) { body { padding: 18px 0; } .shell { min-height: calc(100vh - 36px); border-radius: 28px; overflow: hidden; } }
+  </style>
+</head>
+<body>
+  <div class="prototype-ribbon">THROWAWAY PROTOTYPE</div>
+  <main id="app" class="shell"></main>
+  <nav class="switcher" aria-label="Prototype variants">
+    <button id="prev" aria-label="Previous variant">←</button>
+    <div id="switchLabel" class="switch-label"></div>
+    <button id="next" aria-label="Next variant">→</button>
+  </nav>
+
+  <script>
+    const variants = [
+      { key: 'A', name: 'Visual priority map' },
+      { key: 'B', name: 'Guided planning' },
+      { key: 'C', name: 'Build-the-day stack' },
+    ];
+
+    const tasks = [
+      { id: 1, title: 'Sketch the My Day planning flow', due: 'Today', days: 0, importance: 92, effort: 'Focus', size: 70, color: '#e7bb62', status: 'open' },
+      { id: 2, title: 'Reply to Arun about the project', due: 'Today · 4 PM', days: 0, importance: 58, effort: 'Quick', size: 48, color: '#8db5d8', status: 'open' },
+      { id: 3, title: 'Research Gemini app integration', due: 'Tomorrow', days: 1, importance: 83, effort: 'Deep', size: 84, color: '#95c2a3', status: 'open' },
+      { id: 4, title: 'Book dentist appointment', due: 'Friday', days: 4, importance: 65, effort: 'Quick', size: 44, color: '#d99a91', status: 'open' },
+      { id: 5, title: 'Organize project notes', due: 'No due date', days: 8, importance: 34, effort: 'Unknown', size: 54, color: '#b7abd3', status: 'open' },
+      { id: 6, title: 'Walk for twenty minutes', due: 'Today', days: 0, importance: 72, effort: 'Focus', size: 58, color: '#a8c97a', status: 'open' },
+    ];
+    const state = { selected: new Set([2]), done: new Set(), importance: {}, effort: {} };
+
+    function currentVariant() {
+      const key = new URLSearchParams(location.search).get('variant')?.toUpperCase();
+      return variants.some(v => v.key === key) ? key : 'A';
+    }
+
+    function header(title, subtitle) {
+      return `<header class="topbar"><div class="eyebrow">Plan My Day · Monday</div><h1>${title}</h1><p class="subtle">${subtitle}</p><div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${state.done.size / Math.max(state.selected.size,1) * 100}%"></div></div><span class="subtle">${state.done.size}/${state.selected.size} done</span></div></header>`;
+    }
+
+    function selectionSummary() {
+      const count = state.selected.size;
+      const names = tasks.filter(t => state.selected.has(t.id)).map(t => t.title);
+      return `<div class="summary"><div><strong>${count} ${count === 1 ? 'Task' : 'Tasks'} in My Day</strong><span>${names.length ? names.slice(0,2).join(' · ') : 'Select what belongs today'}</span></div><button onclick="showReceipt()">Review</button></div>`;
+    }
+
+    function toggleTask(id) {
+      state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id);
+      render();
+    }
+
+    function showReceipt() {
+      const selected = tasks.filter(t => state.selected.has(t.id));
+      const message = selected.length
+        ? `Added ${selected.map(t => t.title).join(', ')}. My Day now has ${selected.length} Tasks.`
+        : 'My Day is empty. No changes were applied.';
+      alert(message + '\n\nThis would be an undoable Change Receipt in the real app.');
+    }
+
+    function VariantA() {
+      const bubbles = tasks.map((t, index) => {
+        const x = t.days === 0 ? 78 - index * 2 : t.days === 1 ? 64 : t.days < 7 ? 38 : 23;
+        const y = 88 - t.importance * .72;
+        const size = t.size;
+        return `<button class="bubble ${state.selected.has(t.id) ? 'selected' : ''}" onclick="toggleTask(${t.id})" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;background:${t.color}" title="${t.title} — ${t.due}">${t.title.split(' ').slice(0,3).join(' ')}</button>`;
+      }).join('');
+      return `${header('See the trade-offs', 'Urgency comes from due dates. You set importance. Effort can stay unknown.')}
+        <div class="content">
+          <section class="section"><div class="section-head"><div><h2>Priority map</h2><p class="subtle">Tap a bubble to add or remove it</p></div><span class="pill">${state.selected.size} selected</span></div>
+            <div class="matrix"><span class="axis top">More important</span><span class="axis bottom">Less important</span><span class="axis left">Later</span><span class="axis right">Sooner</span>${bubbles}</div>
+            <div class="legend"><span><i class="dot" style="background:#95c2a3"></i> Bubble size = rough effort</span><span>Same size = unknown</span></div>
+          </section>
+          <section class="section"><div class="section-head"><h2>Needs your judgment</h2><button class="ghost">Edit importance</button></div>
+            <div class="card"><strong style="font-size:13px">“Organize project notes” has no due date</strong><p class="subtle" style="margin-top:5px">The map will not pretend it is urgent. You can still add it because it matters.</p></div>
+          </section>
+        </div>${selectionSummary()}`;
+    }
+
+    function VariantB() {
+      const focus = tasks[0];
+      const selectedImportance = state.importance[focus.id] || 'Important';
+      return `${header('Talk through today', 'The planner asks one question at a time and lets you skip anything uncertain.')}
+        <div class="content">
+          <section class="section chat">
+            <div class="message user">I want to work on the app flow, reply to Arun, and maybe book the dentist.</div>
+            <div class="message assistant">I found three Tasks. Two are due today. I need your judgment on just one thing: which matters most if the day gets interrupted?</div>
+          </section>
+          <section class="section">
+            <div class="candidate">
+              <div class="candidate-main"><div><div class="eyebrow">1 of 3</div><h2 style="margin-top:5px">${focus.title}</h2><div class="task-meta"><span class="tag due">Due ${focus.due}</span><span class="tag">Effort unknown</span></div></div><button class="add ${state.selected.has(focus.id) ? 'selected' : ''}" onclick="toggleTask(${focus.id})">${state.selected.has(focus.id) ? '✓' : '+'}</button></div>
+              <p class="subtle" style="margin-top:13px">How important is this compared with the other Tasks you named?</p>
+              <div class="choice-row">${['Could wait','Important','Essential'].map(value => `<button class="choice ${selectedImportance === value ? 'active' : ''}" onclick="state.importance[${focus.id}]='${value}';render()">${value}</button>`).join('')}</div>
+              <button class="skip">I’m not sure — skip this</button>
+            </div>
+          </section>
+          <section class="section"><div class="section-head"><h2>Draft My Day</h2><span class="pill">Built as you answer</span></div>
+            <div class="task-list">${tasks.filter(t => state.selected.has(t.id)).map(t => `<div class="card task"><button class="check"></button><div><div class="task-title">${t.title}</div><div class="task-meta"><span class="tag due">${t.due}</span></div></div><button class="add selected" onclick="toggleTask(${t.id})">−</button></div>`).join('') || '<div class="card subtle">Nothing selected yet. Skipping a question never blocks planning.</div>'}</div>
+          </section>
+          <div class="receipt"><strong>What the assistant would say</strong><br/>“I added the Tasks you chose. I left effort unknown and used due dates only for urgency.”</div>
+        </div>${selectionSummary()}`;
+    }
+
+    function VariantC() {
+      const groups = [
+        { label: 'Due now', tasks: tasks.filter(t => t.days === 0) },
+        { label: 'Coming up', tasks: tasks.filter(t => t.days > 0 && t.days < 7) },
+        { label: 'No pressure', tasks: tasks.filter(t => t.days >= 7) },
+      ];
+      const fills = Math.min(6, tasks.filter(t => state.selected.has(t.id)).reduce((sum,t) => sum + (t.effort === 'Quick' ? 1 : t.effort === 'Focus' ? 2 : t.effort === 'Deep' ? 3 : 1), 0));
+      return `${header('Build a day that fits', 'Skip the score. Add Tasks to a visible day stack and notice when it starts feeling full.')}
+        <div class="content">
+          <section class="section capacity"><div class="capacity-top"><div><div class="eyebrow" style="color:#9bd0ad">My Day shape</div><h2 style="margin-top:4px">${state.selected.size ? 'A workable draft' : 'Start lightly'}</h2></div><span class="pill" style="background:rgba(255,255,255,.12);color:white;border-color:rgba(255,255,255,.2)">${state.selected.size} Tasks</span></div>
+            <div class="meter">${Array.from({length:6},(_,i)=>`<span class="${i < fills ? 'fill' : ''}"></span>`).join('')}</div>
+            <p style="font-size:11px;opacity:.72;margin-top:9px">This is a planning signal, not a productivity score. Unknown effort uses one slot.</p>
+          </section>
+          ${groups.map(group => `<section class="lane"><div class="lane-head"><span>${group.label}</span><span>${group.tasks.length} Tasks</span></div>${group.tasks.map(t => `<div class="stack-card"><span class="size-mark">${state.effort[t.id] || t.effort}</span><div class="grow"><div class="task-title">${t.title}</div><div class="task-meta"><span class="tag ${t.days === 0 ? 'due' : ''}">${t.due}</span><span class="tag">Importance ${t.importance > 75 ? 'high' : t.importance > 50 ? 'medium' : 'unset'}</span></div></div><button class="add ${state.selected.has(t.id) ? 'selected' : ''}" onclick="toggleTask(${t.id})">${state.selected.has(t.id) ? '✓' : '+'}</button></div>`).join('')}</section>`).join('')}
+          <section class="section" style="margin-top:18px"><div class="card"><h3>Effort is uncertain?</h3><p class="subtle" style="margin-top:5px">Leave it unknown. After completion, the Timeline can record what it actually took without judging the estimate.</p></div></section>
+        </div>${selectionSummary()}`;
+    }
+
+    function render() {
+      const key = currentVariant();
+      document.getElementById('app').innerHTML = key === 'A' ? VariantA() : key === 'B' ? VariantB() : VariantC();
+      const meta = variants.find(v => v.key === key);
+      document.getElementById('switchLabel').textContent = `${meta.key} — ${meta.name}`;
+    }
+
+    function cycle(direction) {
+      const current = variants.findIndex(v => v.key === currentVariant());
+      const next = variants[(current + direction + variants.length) % variants.length];
+      const url = new URL(location.href);
+      url.searchParams.set('variant', next.key);
+      history.replaceState({}, '', url);
+      render();
+    }
+
+    document.getElementById('prev').addEventListener('click', () => cycle(-1));
+    document.getElementById('next').addEventListener('click', () => cycle(1));
+    window.addEventListener('keydown', event => {
+      const tag = document.activeElement?.tagName;
+      if (['INPUT','TEXTAREA'].includes(tag) || document.activeElement?.isContentEditable) return;
+      if (event.key === 'ArrowLeft') cycle(-1);
+      if (event.key === 'ArrowRight') cycle(1);
+    });
+    window.addEventListener('popstate', render);
+    render();
+  </script>
+</body>
+</html>

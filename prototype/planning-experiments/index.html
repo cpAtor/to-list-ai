@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planning experiments — comparison</title>
+  <!-- Three delegated planning-flow prototypes, switchable via ?variant=A|B|C on this comparison route. -->
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #dadbd7; color: #1e2420; }
+    .stage { min-height: 100vh; display: grid; place-items: center; padding: 22px 22px 92px; }
+    .phone { width: min(430px, 100%); height: min(850px, calc(100vh - 122px)); min-height: 620px; background: white; border: 9px solid #202420; border-radius: 34px; overflow: hidden; box-shadow: 0 25px 70px rgba(20,25,21,.24); }
+    iframe { display: block; width: 100%; height: 100%; border: 0; background: white; }
+    .context { position: fixed; top: 18px; left: 18px; width: min(310px, calc((100vw - 510px) / 2)); min-width: 230px; background: rgba(250,250,247,.94); border: 1px solid #c9cdc7; border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(30,36,31,.09); }
+    .context .kicker { color: #47745a; font-size: 10px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+    .context h1 { margin: 5px 0 6px; font-size: 18px; line-height: 1.15; }
+    .context p { margin: 0; color: #646b65; font-size: 12px; line-height: 1.45; }
+    .context strong { display: block; margin-top: 12px; font-size: 12px; }
+    .switcher { position: fixed; z-index: 50; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 999px; background: #181d19; color: white; box-shadow: 0 14px 38px rgba(0,0,0,.3); }
+    .switcher button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #313832; color: white; font-size: 19px; cursor: pointer; }
+    .label { min-width: 210px; text-align: center; font-size: 12px; font-weight: 850; }
+    .open { border: 1px solid #626a63 !important; width: auto !important; padding: 0 13px; border-radius: 999px !important; font-size: 11px !important; }
+    .ribbon { position: fixed; z-index: 55; right: 14px; top: 14px; background: #fff0af; border: 1px solid #cbb34c; color: #594709; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 900; }
+    @media (max-width: 900px) { .context { display: none; } .stage { padding: 0 0 82px; } .phone { width: 100%; height: calc(100vh - 82px); min-height: 0; border: 0; border-radius: 0; box-shadow: none; } .ribbon { display: none; } .switcher { width: calc(100% - 20px); justify-content: center; } .label { min-width: 0; flex: 1; } }
+  </style>
+</head>
+<body>
+  <aside class="context">
+    <div class="kicker">Shared design question</div>
+    <h1>How should Tasks move from the Task Pool into My Day?</h1>
+    <p>Compare the complete interaction, not visual polish. All variants use the same Tasks and preserve manual choice, visible state, Change Receipt, and Undo.</p>
+    <strong id="focus"></strong>
+    <p id="description"></p>
+  </aside>
+  <div class="ribbon">THROWAWAY PROTOTYPES</div>
+  <main class="stage"><div class="phone"><iframe id="prototype" title="Planning prototype"></iframe></div></main>
+  <nav class="switcher" aria-label="Prototype variants">
+    <button id="previous" aria-label="Previous variant">←</button>
+    <div id="label" class="label"></div>
+    <button id="next" aria-label="Next variant">→</button>
+    <button id="open" class="open" aria-label="Open prototype alone">Open</button>
+  </nav>
+  <script>
+    const variants = [
+      { key: 'A', name: 'No Effort', path: 'variants/a.html', focus: 'Tests whether dates + Importance are sufficient.', description: 'No Effort input or visualization. The lowest-maintenance planning path.' },
+      { key: 'B', name: 'Guided Effort', path: 'variants/b.html', focus: 'Tests one Task at a time with optional coarse Effort.', description: 'Conversational review; Unknown remains the default and never blocks progress.' },
+      { key: 'C', name: 'Capacity Day', path: 'variants/c.html', focus: 'Tests whether shaping a day improves feasibility.', description: 'Light/Normal/Heavy day shape with Morning/Afternoon/Evening placement.' }
+    ];
+    function selected() {
+      const requested = new URLSearchParams(location.search).get('variant')?.toUpperCase();
+      return variants.find(v => v.key === requested) || variants[0];
+    }
+    function render() {
+      const variant = selected();
+      document.getElementById('prototype').src = variant.path;
+      document.getElementById('label').textContent = `${variant.key} — ${variant.name}`;
+      document.getElementById('focus').textContent = variant.focus;
+      document.getElementById('description').textContent = variant.description;
+      document.getElementById('open').onclick = () => window.open(variant.path, '_blank');
+    }
+    function cycle(direction) {
+      const current = variants.findIndex(v => v.key === selected().key);
+      const next = variants[(current + direction + variants.length) % variants.length];
+      const url = new URL(location.href);
+      url.searchParams.set('variant', next.key);
+      history.replaceState({}, '', url);
+      render();
+    }
+    document.getElementById('previous').addEventListener('click', () => cycle(-1));
+    document.getElementById('next').addEventListener('click', () => cycle(1));
+    window.addEventListener('keydown', event => {
+      const tag = document.activeElement?.tagName;
+      if (['INPUT','TEXTAREA'].includes(tag) || document.activeElement?.isContentEditable) return;
+      if (event.key === 'ArrowLeft') cycle(-1);
+      if (event.key === 'ArrowRight') cycle(1);
+    });
+    window.addEventListener('popstate', render);
+    render();
+  </script>
+</body>
+</html>
