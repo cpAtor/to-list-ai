@@ -90,3 +90,9 @@ a separate product decision.
   `CREATE_TASK` intent, app-owned mutation, or structured assistant result was
   observed. This is real-device negative evidence that the current Gemini
   surface does not route this custom App Actions capability on the Phone (1).
+- 2026-08-18: Human also reported that Google Assistant could not access the
+  probe. Because the APK was sideloaded and App Actions test-preview or Google
+  Play registration was not confirmed, this records the path as unreachable in
+  the current setup rather than as a definitive Google Assistant platform
+  rejection. The official App Actions setup boundary remains a prerequisite
+  for interpreting that result.
