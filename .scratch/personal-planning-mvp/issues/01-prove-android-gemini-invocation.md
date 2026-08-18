@@ -1,6 +1,6 @@
 # Prove the Android/Gemini invocation path
 
-Status: ready-for-agent
+Status: ready-for-human
 Type: HITL
 User stories: 49, 60–63
 
@@ -29,3 +29,44 @@ This is a product-risk tracer bullet, not a simulated assistant screen. The proo
 
 None - can start immediately
 
+## Investigation result
+
+Current primary Android and Gemini documentation does not expose a generally
+available path that satisfies the complete tracer bullet for an arbitrary local
+app. AppFunctions has the required typed request/result model, but its Gemini
+pipeline requires Android 16+, selection into Google's private-preview EAP, and
+an authorized Gemini build/account. App Actions remains a Google Assistant
+compatibility experiment and does not document a general structured result
+channel back into mobile Gemini.
+
+The selected product path is AppFunctions with Gemini on Android 16+. It must
+remain behind an explicit availability check and return failure without
+mutation when unavailable or unauthorized. No simulated assistant surface or
+screen automation will be used as evidence.
+
+The detailed comparison, supported boundaries, capability gaps, and evidence
+checklist are recorded in
+[`docs/research/hitl-01-android-assistant-invocation.md`](../../../docs/research/hitl-01-android-assistant-invocation.md).
+
+## Human checkpoint
+
+Before implementation can continue, the human must confirm:
+
+- an Android 16+ physical device is available;
+- the device/account has been explicitly admitted to the Gemini AppFunctions
+  private preview, not merely registered for interest; and
+- the device model, Android build, Gemini app version, account type, language,
+  and country can be recorded as test evidence.
+
+If those conditions are unavailable, this issue cannot truthfully meet its
+acceptance criteria. A custom default assistant is technically controllable but
+would replace Gemini and require owning speech, language understanding, and
+text-to-speech; selecting it would change the PRD's product boundary and needs
+a separate product decision.
+
+## Comments
+
+- 2026-08-18: Agent research completed against current official Android and
+  Google documentation. Moved to `ready-for-human` at the real-device/private-
+  preview enrollment boundary; no product code was added because no unverified
+  adapter can satisfy the acceptance criteria.
