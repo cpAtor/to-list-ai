@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata
+    xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:description="This app manages local Tasks. Use createTask to add one Task with a title. Do not create a Google Tasks item; create the Task in this app's local store."
+    appfn:displayDescription="@string/appfunctions_visible_description" />

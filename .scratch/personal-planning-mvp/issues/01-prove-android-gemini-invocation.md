@@ -96,3 +96,10 @@ a separate product decision.
   the current setup rather than as a definitive Google Assistant platform
   rejection. The official App Actions setup boundary remains a prerequisite
   for interpreting that result.
+- 2026-08-19: Human selected the Xiaomi Pad 8/AppFunctions path. Upgraded the
+  native probe to Android 16 target/compile tooling and added the official
+  alpha10 `@AppFunctionServiceEntryPoint` implementation for a typed
+  `createTask` function, app metadata, generated service registration, and a
+  structured `CreateTaskResponse`. Unit tests and the debug APK build pass.
+  The Xiaomi Pad 8 still needs the human registry, Gemini authorization, and
+  real assistant-gesture run; no end-to-end success is claimed yet.

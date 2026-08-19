@@ -36,7 +36,7 @@ class MainActivity : Activity() {
             textSize = 24f
         })
         root.addView(TextView(this).apply {
-            text = "App Actions probe: the external assistant should deliver a typed CREATE_TASK intent."
+            text = "AppFunctions probe: the external agent should deliver a typed createTask call."
             textSize = 16f
             setPadding(0, 24, 0, 24)
         })

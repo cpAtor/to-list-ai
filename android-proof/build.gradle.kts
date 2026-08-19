@@ -1,10 +1,4 @@
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:7.4.2")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.7.10")
-    }
+plugins {
+    id("com.android.application") version "9.1.1" apply false
+    id("com.google.devtools.ksp") version "2.0.0-1.0.24" apply false
 }
