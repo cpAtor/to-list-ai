@@ -1,0 +1,26 @@
+{
+  "name": "spark-probe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PROTOTYPE: throwaway OAuth MCP echo server to probe Gemini Spark custom-app support from India. Not production code.",
+  "type": "module",
+  "pnpm": {
+    "onlyBuiltDependencies": ["core-js-pure", "esbuild", "workerd"]
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^0.10.3",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "agents": "^0.19.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250620.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.20.0"
+  }
+}

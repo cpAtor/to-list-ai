@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variant A — Conversation-first</title>
+  <style>
+    * { box-sizing: border-box; } :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #242321; background: #f7f7f8; } body { margin: 0; min-height: 100%; } button { font: inherit; cursor: pointer; }
+    .top { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e5e5e7; background: #fff; } .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; } .mark { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 7px; background: #242321; color: #fff; font-size: 11px; } .top small { color: #88878b; font-size: 10px; }
+    .thread { width: min(760px, calc(100% - 36px)); margin: 0 auto; padding: 38px 0 116px; } .intro { margin-bottom: 28px; color: #77767c; font-size: 12px; } .intro b { color: #454449; } .day { margin: 0 0 30px; color: #aaa9ae; font: 800 10px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .turn { display: flex; gap: 12px; margin: 21px 0; } .turn.user { justify-content: flex-end; } .turn.user .avatar { order: 2; background: #d9e9df; color: #27664c; } .turn.user .bubble { background: #e8f1eb; } .avatar { width: 27px; height: 27px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #2d5c50; color: #fff; font-size: 11px; font-weight: 850; } .bubble { max-width: 610px; padding: 2px 0; font-size: 14px; line-height: 1.62; } .turn.user .bubble { padding: 12px 15px; border-radius: 18px; font-size: 13px; line-height: 1.5; }
+    .bubble p { margin: 0 0 12px; } .bubble p:last-child { margin-bottom: 0; } .bubble ul { margin: 8px 0 12px; padding-left: 20px; } .bubble li { margin: 5px 0; } .bubble .muted { color: #85838a; font-size: 12px; }
+    .receipt { margin-top: 14px; padding: 13px 14px; border: 1px solid #d7ded9; border-radius: 12px; background: #fbfdfb; color: #385c4b; font-size: 12px; line-height: 1.5; } .receipt strong { display: block; margin-bottom: 5px; color: #234b3a; font-size: 11px; } .receipt-actions { display: flex; gap: 8px; margin-top: 10px; } .receipt-actions button, .prompt button { border: 1px solid #c9d8cf; border-radius: 999px; padding: 7px 11px; background: #f4faf6; color: #286149; font-size: 11px; }
+    .composer-wrap { position: fixed; right: 0; bottom: 0; left: 0; padding: 14px 18px 18px; background: linear-gradient(transparent, #f7f7f8 35%); } .composer { width: min(760px, 100%); margin: 0 auto; } .prompt { display: flex; align-items: center; gap: 9px; padding: 7px 8px 7px 15px; border: 1px solid #cfcfd3; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #1d1d2410; } .prompt input { min-width: 0; flex: 1; border: 0; outline: 0; font-size: 13px; } .prompt button { border-color: #242321; background: #242321; color: #fff; } .suggestions { display: flex; gap: 7px; overflow: auto; margin-top: 8px; } .suggestions button { flex: none; border: 0; border-radius: 999px; padding: 6px 9px; background: #ececef; color: #66646b; font-size: 10px; }
+    .capability { position: fixed; top: 74px; right: 22px; width: 180px; padding: 11px; border: 1px solid #e1e1e4; border-radius: 11px; background: #fff; color: #77767c; font-size: 10px; line-height: 1.4; } .capability b { display: block; margin-bottom: 4px; color: #444348; } @media (max-width: 1120px) { .capability { display: none; } } @media (max-width: 600px) { .top { padding: 0 15px; } .thread { width: calc(100% - 28px); padding-top: 25px; } .bubble { font-size: 13px; } }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark">P</span> ChatGPT <small>Personal Planning Channel</small></div><small>Variant A · text baseline</small></header>
+  <aside class="capability"><b>Channel capability</b>Typed conversation is enough for the complete daily loop. Voice is not assumed to support this Channel.</aside>
+  <main class="thread" id="thread">
+    <div class="intro"><b>Personal Planning</b> · private Planner Account · changes are applied by the Planning Core</div>
+    <div class="day">Wednesday · 20 August</div>
+    <div class="turn assistant"><span class="avatar">P</span><div class="bubble"><p>You have three Tasks in My Day:</p><ul><li>Connect ChatGPT to My Day — 1 of 2 Subtasks complete</li><li>Draft the invite note — Open</li><li>Review the OAuth redirect — Blocked</li></ul><p class="muted">What would you like to change?</p></div></div>
+    <div class="turn user"><span class="avatar">You</span><div class="bubble">Complete the redirect-docs Subtask on Connect ChatGPT to My Day, then move the Task to Friday. The API approach failed, so I’m changing direction.</div></div>
+    <div class="turn assistant"><span class="avatar">P</span><div class="bubble"><p>Done. I completed <b>“Read the redirect docs”</b>, moved <b>“Connect ChatGPT to My Day”</b> to Friday, and recorded your explanation in its Task Timeline.</p><div class="receipt"><strong>Change Receipt</strong>Task progress: 1/2 → 2/2 · Day Entry: Wednesday → Friday · Timeline: 2 events added<div class="receipt-actions"><button onclick="undo()">Undo that</button><button onclick="pwa()">Open Task Timeline ↗</button></div></div></div></div>
+    <div class="turn user"><span class="avatar">You</span><div class="bubble">Undo that.</div></div>
+    <div class="turn assistant"><span class="avatar">P</span><div class="bubble" id="last"><p>Undone. The Task is back in Wednesday’s My Day with 1 of 2 Subtasks complete. I recorded the Undo as a new Timeline Event.</p></div></div>
+  </main>
+  <div class="composer-wrap"><form class="composer prompt" onsubmit="send(event)"><input id="input" placeholder="Message Personal Planning…" aria-label="Message Personal Planning"><button>Send</button></form><div class="suggestions"><button onclick="suggest('What is in My Day?')">What is in My Day?</button><button onclick="suggest('Add a Task to the Task Pool')">Add a Task</button><button onclick="suggest('Show the Task Timeline')">Show history</button></div></div>
+  <script>
+    function appendTurn(kind, text) { const turn = document.createElement('div'); turn.className = `turn ${kind}`; turn.innerHTML = `<span class="avatar">${kind === 'user' ? 'You' : 'P'}</span><div class="bubble">${text}</div>`; document.querySelector('#thread').append(turn); turn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function undo() { document.querySelector('#last').innerHTML = '<p>Undone. Wednesday’s Day Entry is restored, and the Undo is visible in the Task Timeline.</p>'; }
+    function pwa() { appendTurn('assistant', '<p>Here is the responsive PWA Task Timeline for this Task. It is the full fallback for history, export, recovery, and settings.</p>'); }
+    function send(event) { event.preventDefault(); const input = document.querySelector('#input'); const value = input.value.trim(); if (!value) return; appendTurn('user', value); input.value = ''; appendTurn('assistant', '<p>I understood that as a planning request. The prototype would return a structured success, clarification, or failure result here.</p>'); }
+    function suggest(value) { document.querySelector('#input').value = value; document.querySelector('#input').focus(); }
+  </script>
+</body>
+</html>

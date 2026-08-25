@@ -1,0 +1,20 @@
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+*.apk
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+
+# Wrangler / Cloudflare local state
+.wrangler/
+*.log

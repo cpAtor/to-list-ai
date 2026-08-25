@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Planning — High-Level Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root { --paper:#f7f5f1; --ink:#242321; --muted:#6f6b65; --soft:#9a958d; --rule:rgba(36,35,33,.14); --accent:#d97757; --accent-tint:rgba(217,119,87,.10); --link:#6f817f; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; }
+    main { width:min(1120px,calc(100% - 48px)); margin:0 auto; padding:48px 0 32px; }
+    .eyebrow { margin:0 0 8px; color:var(--muted); font:500 8px/1 'Geist Mono',monospace; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { margin:0; font:400 32px/1.08 'Instrument Serif',serif; }
+    .subtitle { max-width:760px; margin:12px 0 32px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .figure { overflow-x:auto; }
+    svg { display:block; min-width:1040px; width:100%; height:auto; }
+    .view-heading { margin:40px 0 8px; font:400 24px/1.1 'Instrument Serif',serif; }
+    .view-copy { max-width:760px; margin:0 0 20px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .notes { display:grid; grid-template-columns:1.2fr 1fr .8fr; gap:16px; margin-top:24px; }
+    .card { background:#fff; border:1px solid var(--rule); border-radius:6px; padding:20px; }
+    .card h2 { margin:0 0 8px; font-size:12px; font-weight:600; }
+    .card p { margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+    .dot { display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:var(--muted); }
+    .dot.accent { background:var(--accent); }
+    .dot.link { background:var(--link); }
+    footer { margin-top:24px; padding-top:12px; border-top:1px solid var(--rule); color:var(--soft); font:400 8px/1.5 'Geist Mono',monospace; letter-spacing:.08em; }
+    @media (max-width:760px) { main { width:min(100% - 24px,1120px); padding-top:28px; } .notes { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Personal Planning · High-Level Design</p>
+  <h1>One planning authority, reached through many channels</h1>
+  <p class="subtitle">Every channel is an untrusted presentation surface. Provider-specific adapters translate into one authorized, provider-neutral Planning Core, which alone owns rules and durable state.</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 1040 500" role="img" aria-labelledby="diagram-title diagram-desc">
+      <title id="diagram-title">Personal Planning high-level architecture</title>
+      <desc id="diagram-desc">ChatGPT, a responsive PWA, and future channels connect through channel adapters, authorization, and one Planning Core to isolated Planner Account data.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f6b65"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#d97757"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f817f"/></marker>
+      </defs>
+      <rect width="1040" height="500" fill="#f7f5f1"/>
+
+      <!-- zones -->
+      <rect x="24" y="40" width="240" height="352" rx="8" fill="rgba(36,35,33,.02)" stroke="rgba(36,35,33,.14)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="40" y="44" width="128" height="12" rx="2" fill="#f7f5f1"/>
+      <text x="104" y="52" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">UNTRUSTED CHANNELS</text>
+
+      <rect x="304" y="40" width="200" height="352" rx="8" fill="rgba(36,35,33,.02)" stroke="rgba(36,35,33,.14)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="320" y="44" width="112" height="12" rx="2" fill="#f7f5f1"/>
+      <text x="376" y="52" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">ADAPTER EDGE</text>
+
+      <rect x="544" y="40" width="472" height="352" rx="8" fill="rgba(217,119,87,.03)" stroke="rgba(217,119,87,.50)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="560" y="44" width="152" height="12" rx="2" fill="#f7f5f1"/>
+      <text x="636" y="52" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">TRUSTED SERVICE BOUNDARY</text>
+
+      <!-- connectors, drawn before nodes -->
+      <path d="M224 112 H276 Q284 112 284 120 V192 Q284 200 292 200 H320" fill="none" stroke="#6f817f" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <line x1="224" y1="216" x2="320" y2="216" stroke="#6f817f" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <path d="M224 320 H276 Q284 320 284 312 V240 Q284 232 292 232 H320" fill="none" stroke="#6f817f" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <line x1="488" y1="216" x2="576" y2="216" stroke="#6f817f" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <line x1="720" y1="216" x2="760" y2="216" stroke="#d97757" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+      <line x1="904" y1="216" x2="928" y2="216" stroke="#6f6b65" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- connector labels: masks retain 8px gap -->
+      <rect x="244" y="180" width="80" height="12" rx="2" fill="#f7f5f1"/><text x="284" y="188" fill="#6f817f" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".06em">MCP / HTTPS</text>
+      <rect x="248" y="196" width="72" height="12" rx="2" fill="#f7f5f1"/><text x="284" y="204" fill="#6f817f" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".06em">WEB / HTTPS</text>
+      <rect x="504" y="196" width="72" height="12" rx="2" fill="#f7f5f1"/><text x="540" y="204" fill="#6f817f" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".06em">OPERATIONS</text>
+      <rect x="712" y="196" width="56" height="12" rx="2" fill="#f7f5f1"/><text x="740" y="204" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".06em">SCOPED</text>
+
+      <!-- untrusted channel nodes -->
+      <rect x="64" y="80" width="160" height="64" rx="6" fill="#f7f5f1"/><rect x="64" y="80" width="160" height="64" rx="6" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/>
+      <rect x="76" y="88" width="32" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.30)" stroke-width=".8"/><text x="92" y="96" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">AI</text>
+      <text x="144" y="116" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">ChatGPT</text><text x="144" y="132" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">PRIMARY CHANNEL</text>
+
+      <rect x="64" y="184" width="160" height="64" rx="6" fill="#f7f5f1"/><rect x="64" y="184" width="160" height="64" rx="6" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/>
+      <rect x="76" y="192" width="32" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.30)" stroke-width=".8"/><text x="92" y="200" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">WEB</text>
+      <text x="144" y="220" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Responsive PWA</text><text x="144" y="236" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">COMPLETE FALLBACK</text>
+
+      <rect x="64" y="288" width="160" height="64" rx="6" fill="#f7f5f1"/><rect x="64" y="288" width="160" height="64" rx="6" fill="rgba(36,35,33,.02)" stroke="rgba(36,35,33,.20)" stroke-dasharray="4,3"/>
+      <rect x="76" y="296" width="48" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.24)" stroke-width=".8"/><text x="100" y="304" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">LATER</text>
+      <text x="144" y="324" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Future Channels</text><text x="144" y="340" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">NEW ADAPTERS</text>
+
+      <!-- edge and trusted nodes -->
+      <rect x="320" y="176" width="168" height="80" rx="6" fill="#f7f5f1"/><rect x="320" y="176" width="168" height="80" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="332" y="184" width="64" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="364" y="192" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">ADAPTER</text>
+      <text x="404" y="220" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Channel Adapters</text><text x="404" y="236" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">TRANSLATE · PRESENT</text>
+
+      <rect x="576" y="176" width="144" height="80" rx="6" fill="#f7f5f1"/><rect x="576" y="176" width="144" height="80" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="588" y="184" width="48" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="612" y="192" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">AUTHZ</text>
+      <text x="648" y="220" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Authorization</text><text x="648" y="236" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">IDENTITY → ACCOUNT</text>
+
+      <rect x="760" y="168" width="144" height="96" rx="6" fill="#f7f5f1"/><rect x="760" y="168" width="144" height="96" rx="6" fill="rgba(217,119,87,.10)" stroke="#d97757" stroke-width="1.2"/>
+      <rect x="772" y="176" width="40" height="12" rx="2" fill="none" stroke="rgba(217,119,87,.60)" stroke-width=".8"/><text x="792" y="184" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">CORE</text>
+      <text x="832" y="216" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Planning Core</text><text x="832" y="232" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">RULES · RECEIPTS · UNDO</text><text x="832" y="248" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">MODULAR MONOLITH</text>
+
+      <rect x="928" y="176" width="72" height="80" rx="6" fill="#f7f5f1"/><rect x="928" y="176" width="72" height="80" rx="6" fill="rgba(36,35,33,.05)" stroke="#6f6b65"/>
+      <rect x="940" y="184" width="32" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="956" y="192" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">DATA</text>
+      <text x="964" y="216" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle"><tspan x="964" dy="0">Planner</tspan><tspan x="964" dy="16">Accounts</tspan></text><text x="964" y="248" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">ISOLATED</text>
+
+      <!-- legend -->
+      <line x1="24" y1="424" x2="1016" y2="424" stroke="rgba(36,35,33,.14)" stroke-width=".8"/>
+      <text x="24" y="448" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" letter-spacing=".14em">LEGEND</text>
+      <rect x="112" y="440" width="16" height="12" rx="2" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/><text x="136" y="449" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">EXTERNAL / UNTRUSTED</text>
+      <rect x="320" y="440" width="16" height="12" rx="2" fill="#fff" stroke="#242321"/><text x="344" y="449" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">SERVICE BOUNDARY</text>
+      <rect x="496" y="440" width="16" height="12" rx="2" fill="rgba(217,119,87,.10)" stroke="#d97757"/><text x="520" y="449" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">SOLE PLANNING AUTHORITY</text>
+      <line x1="720" y1="446" x2="752" y2="446" stroke="#6f817f" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="764" y="449" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">NETWORK / API</text>
+    </svg>
+  </div>
+
+  <h2 class="view-heading">Infrastructure deployment view</h2>
+  <p class="view-copy">These are required infrastructure capabilities, not selected vendors. The managed-foundation decision will map each box to a product without changing the boundaries.</p>
+  <div class="figure">
+    <svg viewBox="0 0 1040 572" role="img" aria-labelledby="infra-title infra-desc">
+      <title id="infra-title">Vendor-neutral infrastructure deployment view</title>
+      <desc id="infra-desc">External channels enter through managed web and API edges. A managed application runtime uses identity, relational data, secrets, backups, and observability services.</desc>
+      <defs>
+        <marker id="infra-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f6b65"/></marker>
+        <marker id="infra-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#d97757"/></marker>
+        <marker id="infra-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f817f"/></marker>
+      </defs>
+      <rect width="1040" height="572" fill="#f7f5f1"/>
+
+      <!-- deployment zones -->
+      <rect x="24" y="40" width="184" height="420" rx="8" fill="rgba(36,35,33,.02)" stroke="rgba(36,35,33,.14)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="40" y="44" width="112" height="12" rx="2" fill="#f7f5f1"/><text x="96" y="52" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">PUBLIC INTERNET</text>
+      <rect x="240" y="40" width="216" height="420" rx="8" fill="rgba(36,35,33,.02)" stroke="rgba(36,35,33,.14)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="256" y="44" width="112" height="12" rx="2" fill="#f7f5f1"/><text x="312" y="52" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">MANAGED EDGE</text>
+      <rect x="488" y="40" width="528" height="420" rx="8" fill="rgba(217,119,87,.03)" stroke="rgba(217,119,87,.50)" stroke-width=".8" stroke-dasharray="4,4"/>
+      <rect x="504" y="44" width="144" height="12" rx="2" fill="#f7f5f1"/><text x="576" y="52" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing=".14em">PRIVATE SERVICE PLANE</text>
+
+      <!-- connectors -->
+      <path d="M184 112 H232 Q240 112 240 120 V144 Q240 152 248 152 H272" fill="none" stroke="#6f817f" stroke-width="1.2" marker-end="url(#infra-arrow-link)"/>
+      <path d="M184 240 H232 Q240 240 240 232 V208 Q240 200 248 200 H272" fill="none" stroke="#6f817f" stroke-width="1.2" marker-end="url(#infra-arrow-link)"/>
+      <line x1="408" y1="176" x2="528" y2="176" stroke="#d97757" stroke-width="1.2" marker-end="url(#infra-arrow-accent)"/>
+      <path d="M272 344 H232 Q224 344 224 336 V272 Q224 264 216 264 H184" fill="none" stroke="#6f817f" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#infra-arrow-link)"/>
+      <line x1="720" y1="152" x2="768" y2="152" stroke="#6f6b65" stroke-width="1.2" marker-end="url(#infra-arrow)"/>
+      <path d="M576 224 V272 Q576 280 584 280 Q592 280 592 288 V304" fill="none" stroke="#6f6b65" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#infra-arrow)"/>
+      <path d="M624 224 V256 Q624 264 632 264 H744 Q752 264 752 272 V304" fill="none" stroke="#6f6b65" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#infra-arrow)"/>
+      <path d="M672 224 V240 Q672 248 680 248 H904 Q912 248 912 256 V304" fill="none" stroke="#6f6b65" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#infra-arrow)"/>
+
+      <!-- labels -->
+      <rect x="432" y="156" width="64" height="12" rx="2" fill="#f7f5f1"/><text x="464" y="164" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">HTTPS</text>
+      <rect x="724" y="132" width="40" height="12" rx="2" fill="#f7f5f1"/><text x="744" y="140" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">SQL</text>
+
+      <!-- public nodes -->
+      <rect x="48" y="80" width="136" height="64" rx="6" fill="#f7f5f1"/><rect x="48" y="80" width="136" height="64" rx="6" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/>
+      <rect x="60" y="88" width="32" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.30)" stroke-width=".8"/><text x="76" y="96" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">AI</text>
+      <text x="116" y="116" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">ChatGPT</text><text x="116" y="132" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">MCP CLIENT</text>
+      <rect x="48" y="208" width="136" height="64" rx="6" fill="#f7f5f1"/><rect x="48" y="208" width="136" height="64" rx="6" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/>
+      <rect x="60" y="216" width="48" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.30)" stroke-width=".8"/><text x="84" y="224" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">BROWSER</text>
+      <text x="116" y="244" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">PWA Client</text><text x="116" y="260" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">UNTRUSTED</text>
+
+      <!-- managed edge nodes -->
+      <rect x="272" y="128" width="136" height="96" rx="6" fill="#f7f5f1"/><rect x="272" y="128" width="136" height="96" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="284" y="136" width="40" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="304" y="144" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">EDGE</text>
+      <text x="340" y="172" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">API Gateway</text><text x="340" y="188" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">TLS · ROUTING · LIMITS</text><text x="340" y="204" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">MCP + WEB API</text>
+      <rect x="272" y="304" width="136" height="80" rx="6" fill="#f7f5f1"/><rect x="272" y="304" width="136" height="80" rx="6" fill="rgba(36,35,33,.05)" stroke="#6f6b65"/>
+      <rect x="284" y="312" width="32" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="300" y="320" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">WEB</text>
+      <text x="340" y="348" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">PWA Hosting</text><text x="340" y="364" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">STATIC + CDN</text>
+
+      <!-- private service plane nodes -->
+      <rect x="528" y="112" width="192" height="112" rx="6" fill="#f7f5f1"/><rect x="528" y="112" width="192" height="112" rx="6" fill="rgba(217,119,87,.10)" stroke="#d97757" stroke-width="1.2"/>
+      <rect x="540" y="120" width="56" height="12" rx="2" fill="none" stroke="rgba(217,119,87,.60)" stroke-width=".8"/><text x="568" y="128" fill="#d97757" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">RUNTIME</text>
+      <text x="624" y="160" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Application Service</text><text x="624" y="176" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">ADAPTERS · AUTHZ · CORE</text><text x="624" y="192" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">STATELESS COMPUTE</text><text x="624" y="208" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">PRIVATE DATA ACCESS</text>
+      <rect x="768" y="88" width="176" height="128" rx="6" fill="#f7f5f1"/><rect x="768" y="88" width="176" height="128" rx="6" fill="rgba(36,35,33,.05)" stroke="#6f6b65"/>
+      <rect x="780" y="96" width="40" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="800" y="104" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">DATA</text>
+      <text x="856" y="136" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Relational Database</text><text x="856" y="152" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">PLANNER ACCOUNTS</text><text x="856" y="168" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">TRANSACTIONS · VERSIONS</text><text x="856" y="184" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">ENCRYPTED · BACKUPS · PITR</text>
+      <rect x="528" y="304" width="128" height="80" rx="6" fill="#f7f5f1"/><rect x="528" y="304" width="128" height="80" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="540" y="312" width="48" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="564" y="320" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">SECRET</text>
+      <text x="592" y="348" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Secrets Store</text><text x="592" y="364" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">KEYS · CREDENTIALS</text>
+      <rect x="688" y="304" width="128" height="80" rx="6" fill="#f7f5f1"/><rect x="688" y="304" width="128" height="80" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="700" y="312" width="56" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="728" y="320" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">TELEMETRY</text>
+      <text x="752" y="348" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Observability</text><text x="752" y="364" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">LOGS · METRICS · ALERTS</text>
+      <rect x="848" y="304" width="128" height="80" rx="6" fill="#f7f5f1"/><rect x="848" y="304" width="128" height="80" rx="6" fill="#fff" stroke="#242321"/>
+      <rect x="860" y="312" width="56" height="12" rx="2" fill="none" stroke="rgba(36,35,33,.40)" stroke-width=".8"/><text x="888" y="320" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">IDENTITY</text>
+      <text x="912" y="348" fill="#242321" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">Identity Provider</text><text x="912" y="364" fill="#9a958d" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle">SIGN-IN · TOKENS · REVOKE</text>
+
+      <!-- legend -->
+      <line x1="24" y1="492" x2="1016" y2="492" stroke="rgba(36,35,33,.14)" stroke-width=".8"/>
+      <text x="24" y="516" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace" letter-spacing=".14em">LEGEND</text>
+      <rect x="112" y="508" width="16" height="12" rx="2" fill="rgba(36,35,33,.03)" stroke="rgba(36,35,33,.30)"/><text x="136" y="517" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">EXTERNAL</text>
+      <rect x="256" y="508" width="16" height="12" rx="2" fill="#fff" stroke="#242321"/><text x="280" y="517" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">MANAGED CAPABILITY</text>
+      <rect x="464" y="508" width="16" height="12" rx="2" fill="rgba(217,119,87,.10)" stroke="#d97757"/><text x="488" y="517" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">FOCAL RUNTIME</text>
+      <line x1="648" y1="514" x2="680" y2="514" stroke="#6f817f" stroke-width="1.2" marker-end="url(#infra-arrow-link)"/><text x="692" y="517" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">NETWORK</text>
+      <line x1="808" y1="514" x2="840" y2="514" stroke="#6f6b65" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#infra-arrow)"/><text x="852" y="517" fill="#6f6b65" font-size="8" font-family="'Geist Mono',monospace">SUPPORT FLOW</text>
+    </svg>
+  </div>
+
+  <section class="notes" aria-label="Architecture decisions">
+    <article class="card"><h2><span class="dot accent"></span>Authority</h2><p>The Planning Core alone validates and commits changes, producing Timeline Events, Change Receipts, and Undo.</p></article>
+    <article class="card"><h2><span class="dot link"></span>Stable seam</h2><p>Every adapter speaks versioned, provider-neutral Planning Operations with minimal structured results.</p></article>
+    <article class="card"><h2><span class="dot"></span>Deferred</h2><p>Vendor selection, detailed security controls, operation schemas, offline sync, and real-time push remain later decisions.</p></article>
+  </section>
+  <footer>DECISION SOURCE · CHOOSE THE HIGH-LEVEL SYSTEM DESIGN · 2026-08-19</footer>
+</main>
+</body>
+</html>

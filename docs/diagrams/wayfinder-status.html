@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wayfinder status — Personal Planning MVP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f7f5f1;
+      --paper-2: #eeece7;
+      --ink: #242321;
+      --muted: #6f6b65;
+      --soft: #9a958d;
+      --rule: rgba(36,35,33,0.14);
+      --accent: #d97757;
+      --accent-tint: rgba(217,119,87,0.10);
+      --link: #6f817f;
+    }
+    body {
+      min-height: 100vh;
+      padding: 48px 32px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, sans-serif;
+    }
+    main { width: min(1120px, 100%); margin: 0 auto; }
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font: 500 8px 'Geist Mono', monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin-bottom: 8px;
+      font: 400 32px 'Instrument Serif', serif;
+      letter-spacing: -.02em;
+    }
+    .subtitle {
+      max-width: 760px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .diagram { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; }
+    .node-name { fill: var(--ink); font: 600 12px 'Geist', sans-serif; text-anchor: middle; }
+    .node-sub { fill: var(--muted); font: 400 8px 'Geist Mono', monospace; text-anchor: middle; }
+    .tag { fill: var(--muted); font: 500 8px 'Geist Mono', monospace; letter-spacing: .08em; text-anchor: middle; }
+    .arrow-label { fill: var(--muted); font: 400 8px 'Geist Mono', monospace; letter-spacing: .06em; text-anchor: middle; }
+    .legend { fill: var(--muted); font: 400 8px 'Geist Mono', monospace; letter-spacing: .08em; }
+    footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      color: var(--soft);
+      font: 400 8px 'Geist Mono', monospace;
+      letter-spacing: .06em;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Wayfinder · live decision map</p>
+  <h1>Provider-independent Personal Planning MVP</h1>
+  <p class="subtitle">Eight decisions are settled. The managed-foundation compatibility proof (09) is the single actionable frontier — a HITL spike waiting on human-only provisioning before the map clears into /to-spec.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1040 800" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="title">Latest Wayfinder decision status</title>
+      <desc id="desc">Eight of nine decisions are closed: the foundation trio, then security boundaries, the experience prototype, the channel contract, data safety and lifecycle, and Android supersession. The compatibility proof is ready next but blocked on human provisioning — an eligible ChatGPT workspace, Supabase project, Google OAuth credentials, and a thin runtime harness. On success the work hands off to specification; on failure it falls back to re-deciding the authorization server.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f6b65"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#d97757"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f817f"/></marker>
+      </defs>
+      <rect width="1040" height="800" fill="#f7f5f1"/>
+
+      <!-- Connectors: drawn before nodes. -->
+      <path d="M520 120 V152 Q520 160 512 160 H352 Q344 160 344 168 V208" fill="none" stroke="#6f6b65" stroke-width="1" marker-end="url(#arrow)"/>
+      <path d="M520 120 V152 Q520 160 528 160 H688 Q696 160 696 168 V208" fill="none" stroke="#6f6b65" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <path d="M344 280 V320 Q344 328 352 328 H504 Q512 328 512 336 V376" fill="none" stroke="#6f6b65" stroke-width="1" marker-end="url(#arrow)"/>
+      <path d="M696 280 V288 Q696 296 688 296 H536 Q528 296 528 304 V376" fill="none" stroke="#6f6b65" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <path d="M520 440 V472" fill="none" stroke="#d97757" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+      <path d="M520 552 V584" fill="none" stroke="#6f817f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-link)"/>
+
+      <!-- Closed foundation. -->
+      <rect x="392" y="40" width="256" height="80" rx="6" fill="#f7f5f1"/>
+      <rect x="392" y="40" width="256" height="80" rx="6" fill="rgba(36,35,33,0.05)" stroke="#6f6b65" stroke-width="1"/>
+      <rect x="404" y="48" width="56" height="16" rx="4" fill="transparent" stroke="rgba(36,35,33,0.25)" stroke-width="0.8"/>
+      <text x="432" y="60" class="tag">CLOSED</text>
+      <text x="520" y="80" class="node-name">Foundation decisions</text>
+      <text x="520" y="100" class="node-sub">01 CHATGPT BOUNDARY · 02 HLD · 03 HOSTING</text>
+
+      <!-- Closed security decision. -->
+      <rect x="216" y="208" width="256" height="72" rx="6" fill="#f7f5f1"/>
+      <rect x="216" y="208" width="256" height="72" rx="6" fill="rgba(36,35,33,0.05)" stroke="#6f6b65" stroke-width="1"/>
+      <rect x="228" y="216" width="56" height="16" rx="4" fill="transparent" stroke="rgba(36,35,33,0.25)" stroke-width="0.8"/>
+      <text x="256" y="228" class="tag">CLOSED</text>
+      <text x="344" y="248" class="node-name">04 · Security boundaries</text>
+      <text x="344" y="264" class="node-sub">IDENTITY · CONSENT · ISOLATION · REVOCATION</text>
+
+      <!-- Closed prototype + contract decisions. -->
+      <rect x="568" y="208" width="256" height="72" rx="6" fill="#f7f5f1"/>
+      <rect x="568" y="208" width="256" height="72" rx="6" fill="rgba(36,35,33,0.05)" stroke="#6f6b65" stroke-width="1"/>
+      <rect x="580" y="216" width="56" height="16" rx="4" fill="transparent" stroke="rgba(36,35,33,0.25)" stroke-width="0.8"/>
+      <text x="608" y="228" class="tag">CLOSED</text>
+      <text x="696" y="248" class="node-name">05 + 06 · Experience &amp; contract</text>
+      <text x="696" y="264" class="node-sub">CHATGPT-FIRST PWA · CHANNEL OPERATIONS</text>
+
+      <!-- Closed data safety + android decisions. -->
+      <rect x="392" y="376" width="256" height="64" rx="6" fill="#f7f5f1"/>
+      <rect x="392" y="376" width="256" height="64" rx="6" fill="rgba(36,35,33,0.05)" stroke="#6f6b65" stroke-width="1"/>
+      <text x="520" y="402" class="node-name">07 + 08 · Safety &amp; direction</text>
+      <text x="520" y="420" class="node-sub">DATA LIFECYCLE · ANDROID SUPERSEDED</text>
+
+      <!-- Current frontier. -->
+      <rect x="368" y="472" width="304" height="80" rx="6" fill="#f7f5f1"/>
+      <rect x="368" y="472" width="304" height="80" rx="6" fill="rgba(217,119,87,0.10)" stroke="#d97757" stroke-width="1.2"/>
+      <rect x="380" y="480" width="48" height="16" rx="4" fill="transparent" stroke="rgba(217,119,87,0.50)" stroke-width="0.8"/>
+      <text x="404" y="492" class="tag">READY</text>
+      <text x="520" y="508" class="node-name">09 · Compatibility proof</text>
+      <text x="520" y="524" class="node-sub">HITL SPIKE · SUPABASE OAUTH · ATOMICITY · RECOVERY</text>
+      <text x="520" y="540" class="node-sub">WAITS ON: CHATGPT WORKSPACE · SUPABASE PROJECT · OAUTH CREDS</text>
+
+      <!-- Exit from Wayfinder. -->
+      <rect x="392" y="584" width="256" height="56" rx="20" fill="#f7f5f1"/>
+      <rect x="392" y="584" width="256" height="56" rx="20" fill="rgba(111,129,127,0.08)" stroke="#6f817f" stroke-width="1.2"/>
+      <text x="520" y="608" class="node-name">Hand off to specification</text>
+      <text x="520" y="624" class="node-sub">/TO-SPEC → /TO-TICKETS → /IMPLEMENT</text>
+
+      <!-- Fallback branch. -->
+      <path d="M672 612 H776 Q784 612 784 604 V520" fill="none" stroke="#6f6b65" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+      <text x="792" y="570" class="arrow-label" text-anchor="start">IF PROBES FAIL →</text>
+      <text x="792" y="584" class="arrow-label" text-anchor="start">RE-DECIDE AUTH SERVER</text>
+      <text x="792" y="598" class="arrow-label" text-anchor="start">(AUTH0 FALLBACK)</text>
+
+      <!-- Legend strip. -->
+      <line x1="40" y1="700" x2="1000" y2="700" stroke="rgba(36,35,33,0.14)" stroke-width="0.8"/>
+      <text x="40" y="712" class="legend">CURRENT STATE · 8 CLOSED / 1 READY (HITL) / 0 BLOCKED · SOURCE: WAYFINDER DECISION FILES</text>
+    </svg>
+  </div>
+  <footer>Updated from the repository’s live Wayfinder map · 22 Aug 2026</footer>
+</main>
+</body>
+</html>

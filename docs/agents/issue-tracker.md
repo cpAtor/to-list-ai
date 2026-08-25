@@ -17,3 +17,14 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 ## When a skill says "fetch the relevant ticket"
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+
+## Wayfinding operations
+
+- A wayfinder map lives at `.scratch/<effort-slug>/wayfinder-map.md`.
+- Child decision tickets live under `.scratch/<effort-slug>/decisions/`.
+- Maps and tickets record `Status`, `Label`, and `Assignee` near the top.
+- A child ticket links its map through `Parent`.
+- Because this local tracker has no native dependency relationship, tickets use a `Blocked by` section containing links to named tickets.
+- An open, unassigned ticket whose `Blocked by` links all point to closed tickets is on the frontier.
+- Claim a ticket by changing `Assignee: unassigned` before working it.
+- Resolve a ticket by appending a `## Resolution` section, changing `Status` to `closed`, and adding a one-line linked gist to the map's `Decisions so far` section.
